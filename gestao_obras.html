@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Obras">
+<title>Gestão de Obras</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  :root {
+    --navy: #1C2B4A;
+    --navy-light: #2A3F6A;
+    --accent: #3B7DD8;
+    --red: #D94040;
+    --red-bg: #FCEBEB;
+    --red-text: #A32D2D;
+    --green: #1E8A5A;
+    --green-bg: #EAF3DE;
+    --green-text: #27500A;
+    --amber: #C47300;
+    --amber-bg: #FAEEDA;
+    --amber-text: #633806;
+    --blue-bg: #E6F1FB;
+    --blue-text: #185FA5;
+    --bg: #F0F2F7;
+    --surface: #FFFFFF;
+    --surface2: #F7F8FA;
+    --border: rgba(0,0,0,0.09);
+    --border2: rgba(0,0,0,0.15);
+    --text: #111827;
+    --text2: #6B7280;
+    --text3: #9CA3AF;
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --tab-h: 72px;
+    --header-h: 88px;
+    --status-h: 44px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; background: var(--navy); font-family: -apple-system, 'SF Pro Text', 'Helvetica Neue', sans-serif; }
+
+  .phone-frame {
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--navy);
+    height: var(--status-h);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 20px 8px;
+    flex-shrink: 0;
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .status-right { display: flex; gap: 5px; align-items: center; }
+  .status-right i { font-size: 13px; }
+
+  /* SCREENS */
+  .screen { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+  .screen.active { display: flex; }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    padding: 12px 20px 18px;
+    flex-shrink: 0;
+    border-radius: 0 0 22px 22px;
+  }
+  .header-row { display: flex; align-items: center; gap: 12px; }
+  .header-icon {
+    width: 40px; height: 40px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .header-icon i { font-size: 20px; color: white; }
+  .header h1 { font-size: 18px; font-weight: 700; color: white; letter-spacing: -0.3px; }
+  .header p { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 1px; }
+
+  /* CONTENT SCROLL */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 16px 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* TAB BAR */
+  .tab-bar {
+    background: var(--surface);
+    border-top: 0.5px solid var(--border);
+    display: flex;
+    height: var(--tab-h);
+    padding-bottom: env(safe-area-inset-bottom, 8px);
+    flex-shrink: 0;
+  }
+  .tab {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 3px; cursor: pointer;
+    border: none; background: none; padding: 8px 4px;
+    -webkit-user-select: none;
+  }
+  .tab i { font-size: 22px; color: var(--text3); transition: color 0.2s; }
+  .tab span { font-size: 10px; color: var(--text3); font-weight: 500; transition: color 0.2s; }
+  .tab.active i { color: var(--navy); }
+  .tab.active span { color: var(--navy); font-weight: 700; }
+  .tab:active { opacity: 0.7; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-header { padding: 14px 16px; display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .card-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* METRICS */
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .metric {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 0.5px solid var(--border);
+    padding: 14px;
+  }
+  .metric-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; margin-bottom: 6px; }
+  .metric-value { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -1px; }
+  .metric-value.red { color: var(--red); }
+  .metric-value.green { color: var(--green); }
+  .metric-value.amber { color: var(--amber); }
+  .metric-value.sm { font-size: 17px; letter-spacing: -0.5px; }
+
+  /* HERO CARD */
+  .hero-card {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    margin-bottom: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-card::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .hero-card h3 { font-size: 17px; font-weight: 800; color: white; margin-bottom: 3px; letter-spacing: -0.3px; }
+  .hero-card p { font-size: 12px; color: rgba(255,255,255,0.6); }
+  .hero-stats { display: flex; gap: 10px; margin-top: 14px; }
+  .hero-stat {
+    flex: 1; background: rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 10px 12px; text-align: center;
+  }
+  .hero-stat-v { font-size: 18px; font-weight: 800; color: white; }
+  .hero-stat-l { font-size: 10px; color: rgba(255,255,255,0.6); margin-top: 2px; font-weight: 500; }
+
+  /* BADGES */
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; white-space: nowrap; flex-shrink: 0; }
+  .badge-red { background: var(--red-bg); color: var(--red-text); }
+  .badge-green { background: var(--green-bg); color: var(--green-text); }
+  .badge-amber { background: var(--amber-bg); color: var(--amber-text); }
+  .badge-gray { background: var(--surface2); color: var(--text2); border: 0.5px solid var(--border); }
+  .badge-blue { background: var(--blue-bg); color: var(--blue-text); }
+  .badge-navy { background: var(--navy); color: white; }
+
+  /* PROGRESS */
+  .progress-wrap { padding: 0 16px 14px; }
+  .progress-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--text2); margin-bottom: 5px; font-weight: 500; }
+  .progress-track { background: var(--surface2); border-radius: 6px; height: 7px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 6px; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+  .fill-navy { background: var(--navy); }
+  .fill-amber { background: #E8A020; }
+  .fill-red { background: var(--red); }
+  .fill-green { background: var(--green); }
+
+  /* DETAIL ROWS */
+  .detail-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 10px 16px; border-top: 0.5px solid var(--border);
+  }
+  .detail-label { font-size: 12px; color: var(--text2); }
+  .detail-value { font-size: 13px; font-weight: 600; color: var(--text); }
+  .detail-row.highlight { background: var(--surface2); }
+
+  /* LIST ITEMS */
+  .list-item {
+    padding: 13px 16px; border-top: 0.5px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    cursor: pointer; transition: background 0.1s;
+  }
+  .list-item:first-child { border-top: none; }
+  .list-item:active { background: var(--surface2); }
+  .list-icon {
+    width: 38px; height: 38px; border-radius: 11px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .list-icon i { font-size: 19px; }
+  .list-content { flex: 1; min-width: 0; }
+  .list-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .list-sub { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .list-chevron { color: var(--text3); font-size: 16px; flex-shrink: 0; }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 11px; font-weight: 700; color: var(--text2);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    margin: 18px 0 8px;
+  }
+  .section-title:first-child { margin-top: 4px; }
+
+  /* FORM */
+  .form-group { margin-bottom: 12px; }
+  .form-label { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.04em; }
+  .form-control {
+    width: 100%; border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm); padding: 11px 13px;
+    font-size: 14px; color: var(--text); background: var(--surface);
+    -webkit-appearance: none; appearance: none;
+    font-family: inherit;
+  }
+  .form-control:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,125,216,0.12); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-primary {
+    width: 100%; background: var(--navy); color: white;
+    border: none; border-radius: var(--radius-md); padding: 14px;
+    font-size: 15px; font-weight: 700; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    font-family: inherit; margin-top: 4px;
+    transition: transform 0.1s, opacity 0.1s;
+  }
+  .btn-primary:active { transform: scale(0.98); opacity: 0.9; }
+  .form-card {
+    background: var(--surface); border-radius: var(--radius-md);
+    border: 0.5px solid var(--border); padding: 16px; margin-bottom: 12px;
+  }
+  .form-card h3 { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .form-card h3 i { font-size: 16px; color: var(--navy); }
+
+  /* CONTRATO CARD */
+  .contrato-card {
+    background: linear-gradient(135deg, #1a3a5c 0%, #2A3F6A 100%);
+    border-radius: var(--radius-md);
+    padding: 16px; margin-bottom: 12px;
+  }
+  .contrato-card .c-label { font-size: 10px; color: rgba(255,255,255,0.55); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 2px; }
+  .contrato-card .c-value { font-size: 14px; color: white; font-weight: 600; margin-bottom: 10px; }
+  .contrato-row { display: flex; gap: 10px; }
+  .contrato-stat { flex: 1; background: rgba(255,255,255,0.1); border-radius: 8px; padding: 8px 10px; }
+
+  /* CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px; }
+  .chip { font-size: 12px; font-weight: 500; padding: 5px 11px; border-radius: 20px; background: var(--surface2); color: var(--text2); border: 0.5px solid var(--border); }
+
+  /* TOAST */
+  #toast {
+    position: fixed; bottom: calc(var(--tab-h) + 12px + env(safe-area-inset-bottom, 0px));
+    left: 50%; transform: translateX(-50%) translateY(10px);
+    background: #111; color: white; padding: 11px 22px;
+    border-radius: 30px; font-size: 13px; font-weight: 600;
+    opacity: 0; transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none; white-space: nowrap; z-index: 999;
+    max-width: calc(100% - 40px); text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* BOTTOM SPACE */
+  .bottom-space { height: 20px; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- STATUS BAR -->
+  <div class="status-bar">
+    <span id="clock">9:41</span>
+    <div class="status-right">
+      <i class="ti ti-wifi"></i>
+      <i class="ti ti-battery-3"></i>
+    </div>
+  </div>
+
+  <!-- ======================== DASHBOARD ======================== -->
+  <div class="screen active" id="screen-dashboard">
+    <div class="header">
+      <div class="header-row">
+        <div class="header-icon"><i class="ti ti-building-warehouse"></i></div>
+        <div>
+          <h1>Gestão de Obras</h1>
+          <p>Atualizado em 10/05/2026</p>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="hero-card">
+        <h3>Residencial Vista Verde</h3>
+        <p><i class="ti ti-map-pin" style="font-size:11px"></i> São Paulo – SP &nbsp;·&nbsp; Construtora ABC &nbsp;·&nbsp; 24 unidades</p>
+        <div class="hero-stats">
+          <div class="hero-stat"><div class="hero-stat-v">4</div><div class="hero-stat-l">Etapas</div></div>
+          <div class="hero-stat"><div class="hero-stat-v">30%</div><div class="hero-stat-l">Progresso</div></div>
+          <div class="hero-stat"><div class="hero-stat-v">R$250k</div><div class="hero-stat-l">Contrato</div></div>
+        </div>
+      </div>
+
+      <div class="section-title">Resumo de Etapas</div>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-label"><i class="ti ti-list-check" style="font-size:11px"></i> Total</div>
+          <div class="metric-value">4</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><i class="ti ti-alert-circle" style="font-size:11px"></i> Atrasadas</div>
+          <div class="metric-value red">2</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><i class="ti ti-clock-pause" style="font-size:11px"></i> Não iniciadas</div>
+          <div class="metric-value amber">1</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label"><i class="ti ti-circle-check" style="font-size:11px"></i> Concluídas</div>
+          <div class="metric-value green">0</div>
+        </div>
+      </div>
+
+      <div class="section-title">Custo Mão de Obra</div>
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-label">Real Acumulado</div>
+          <div class="metric-value sm">R$1.088</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Prev. Total</div>
+          <div class="metric-value sm red">R$20.386</div>
+        </div>
+      </div>
+
+      <div class="section-title">Etapas em Destaque</div>
+      <div class="card">
+        <div class="list-item" onclick="switchTab('etapas')">
+          <div class="list-icon" style="background:var(--red-bg)"><i class="ti ti-alert-circle" style="color:var(--red)"></i></div>
+          <div class="list-content">
+            <div class="list-title">Alvenaria 1º Pavimento</div>
+            <div class="list-sub">ETP001 · 350 / 500 m² · 70%</div>
+          </div>
+          <span class="badge badge-red">Atrasado</span>
+        </div>
+        <div class="list-item" onclick="switchTab('etapas')">
+          <div class="list-icon" style="background:var(--red-bg)"><i class="ti ti-alert-circle" style="color:var(--red)"></i></div>
+          <div class="list-content">
+            <div class="list-title">Alvenaria 2º Pavimento</div>
+            <div class="list-sub">ETP002 · 100 / 500 m² · 20%</div>
+          </div>
+          <span class="badge badge-red">Atrasado</span>
+        </div>
+        <div class="list-item" onclick="switchTab('etapas')">
+          <div class="list-icon" style="background:var(--amber-bg)"><i class="ti ti-clock-pause" style="color:var(--amber)"></i></div>
+          <div class="list-content">
+            <div class="list-title">Reboco Interno</div>
+            <div class="list-sub">ETP003 · 0 / 800 m² · 0%</div>
+          </div>
+          <span class="badge badge-amber">Não iniciado</span>
+        </div>
+      </div>
+      <div class="bottom-space"></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('dashboard')" id="tab-dashboard">
+        <i class="ti ti-layout-dashboard"></i><span>Painel</span>
+      </button>
+      <button class="tab" onclick="switchTab('etapas')" id="tab-etapas">
+        <i class="ti ti-list-check"></i><span>Etapas</span>
+      </button>
+      <button class="tab" onclick="switchTab('medicoes')" id="tab-medicoes">
+        <i class="ti ti-ruler"></i><span>Medições</span>
+      </button>
+      <button class="tab" onclick="switchTab('mo')" id="tab-mo">
+        <i class="ti ti-users"></i><span>MO</span>
+      </button>
+      <button class="tab" onclick="switchTab('lancar')" id="tab-lancar">
+        <i class="ti ti-plus-circle"></i><span>Lançar</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================== ETAPAS ======================== -->
+  <div class="screen" id="screen-etapas">
+    <div class="header">
+      <div class="header-row">
+        <div class="header-icon"><i class="ti ti-list-check"></i></div>
+        <div>
+          <h1>Etapas / Serviços</h1>
+          <p>OBR001 · Contrato CTR001 · Equipe Alfa</p>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- ETP001 -->
+      <div class="section-title">ETP001</div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Alvenaria 1º Pavimento</div>
+            <div class="card-sub">Unidade: m² &nbsp;·&nbsp; Equipe: 4 pessoas</div>
+          </div>
+          <span class="badge badge-red">Atrasado</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-labels"><span>Execução</span><span>70% (350 / 500 m²)</span></div>
+          <div class="progress-track"><div class="progress-fill fill-amber" style="width:70%"></div></div>
+        </div>
+        <div class="detail-row"><span class="detail-label">Saldo Restante</span><span class="detail-value">150 m²</span></div>
+        <div class="detail-row"><span class="detail-label">Produtividade Prev.</span><span class="detail-value">10 m²/dia</span></div>
+        <div class="detail-row"><span class="detail-label">Custo/Hora Médio</span><span class="detail-value">R$ 25,00</span></div>
+        <div class="detail-row"><span class="detail-label">Custo MO Real</span><span class="detail-value" style="color:var(--green)">R$ 1.088</span></div>
+        <div class="detail-row"><span class="detail-label">Custo MO Previsto</span><span class="detail-value" style="color:var(--red)">R$ 3.000</span></div>
+        <div class="detail-row"><span class="detail-label">Início Planejado</span><span class="detail-value">Mar/2024</span></div>
+        <div class="detail-row"><span class="detail-label">Fim Planejado</span><span class="detail-value">Abr/2024</span></div>
+      </div>
+
+      <!-- ETP002 -->
+      <div class="section-title">ETP002</div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Alvenaria 2º Pavimento</div>
+            <div class="card-sub">Unidade: m² &nbsp;·&nbsp; Equipe: 4 pessoas</div>
+          </div>
+          <span class="badge badge-red">Atrasado</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-labels"><span>Execução</span><span>20% (100 / 500 m²)</span></div>
+          <div class="progress-track"><div class="progress-fill fill-red" style="width:20%"></div></div>
+        </div>
+        <div class="detail-row"><span class="detail-label">Saldo Restante</span><span class="detail-value">400 m²</span></div>
+        <div class="detail-row"><span class="detail-label">Produtividade Prev.</span><span class="detail-value">10 m²/dia</span></div>
+        <div class="detail-row"><span class="detail-label">Custo/Hora Médio</span><span class="detail-value">R$ 25,00</span></div>
+        <div class="detail-row"><span class="detail-label">Custo MO Real</span><span class="detail-value">R$ 0</span></div>
+        <div class="detail-row"><span class="detail-label">Custo MO Previsto</span><span class="detail-value" style="color:var(--red)">R$ 8.000</span></div>
+        <div class="detail-row"><span class="detail-label">Início Planejado</span><span class="detail-value">Abr/2024</span></div>
+        <div class="detail-row"><span class="detail-label">Fim Planejado</span><span class="detail-value">Mai/2024</span></div>
+      </div>
+
+      <!-- ETP003 -->
+      <div class="section-title">ETP003</div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Reboco Interno</div>
+            <div class="card-sub">Unidade: m² &nbsp;·&nbsp; Equipe: 3 pessoas</div>
+          </div>
+          <span class="badge badge-amber">Não iniciado</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-labels"><span>Execução</span><span>0% (0 / 800 m²)</span></div>
+          <div class="progress-track"><div class="progress-fill fill-navy" style="width:0%"></div></div>
+        </div>
+        <div class="detail-row"><span class="detail-label">Saldo Restante</span><span class="detail-value">800 m²</span></div>
+        <div class="detail-row"><span class="detail-label">Produtividade Prev.</span><span class="detail-value">15 m²/dia</span></div>
+        <div class="detail-row"><span class="detail-label">Custo/Hora Médio</span><span class="detail-value">R$ 22,00</span></div>
+        <div class="detail-row"><span class="detail-label">Custo MO Previsto</span><span class="detail-value" style="color:var(--red)">R$ 9.386</span></div>
+        <div class="detail-row"><span class="detail-label">Início Planejado</span><span class="detail-value">Mai/2024</span></div>
+        <div class="detail-row"><span class="detail-label">Fim Planejado</span><span class="detail-value">Jul/2024</span></div>
+      </div>
+
+      <div class="bottom-space"></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i><span>Painel</span></button>
+      <button class="tab active" onclick="switchTab('etapas')"><i class="ti ti-list-check"></i><span>Etapas</span></button>
+      <button class="tab" onclick="switchTab('medicoes')"><i class="ti ti-ruler"></i><span>Medições</span></button>
+      <button class="tab" onclick="switchTab('mo')"><i class="ti ti-users"></i><span>MO</span></button>
+      <button class="tab" onclick="switchTab('lancar')"><i class="ti ti-plus-circle"></i><span>Lançar</span></button>
+    </div>
+  </div>
+
+  <!-- ======================== MEDIÇÕES ======================== -->
+  <div class="screen" id="screen-medicoes">
+    <div class="header">
+      <div class="header-row">
+        <div class="header-icon"><i class="ti ti-ruler"></i></div>
+        <div>
+          <h1>Medições</h1>
+          <p>Avanço físico por etapa</p>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="section-title">Histórico de Medições</div>
+      <div class="card">
+        <div class="list-item">
+          <div class="list-icon" style="background:var(--blue-bg)"><i class="ti ti-ruler-measure" style="color:var(--blue-text)"></i></div>
+          <div class="list-content">
+            <div class="list-title">MED001 &nbsp;·&nbsp; <span style="color:var(--text2);font-weight:500">ETP001</span></div>
+            <div class="list-sub">150 m² executados &nbsp;·&nbsp; 30% da etapa</div>
+          </div>
+          <span class="badge badge-gray">Mar/24</span>
+        </div>
+        <div class="list-item">
+          <div class="list-icon" style="background:var(--green-bg)"><i class="ti ti-ruler-measure" style="color:var(--green)"></i></div>
+          <div class="list-content">
+            <div class="list-title">MED002 &nbsp;·&nbsp; <span style="color:var(--text2);font-weight:500">ETP001</span></div>
+            <div class="list-sub">200 m² &nbsp;·&nbsp; Avanço acelerado</div>
+          </div>
+          <span class="badge badge-gray">Abr/24</span>
+        </div>
+        <div class="list-item">
+          <div class="list-icon" style="background:var(--amber-bg)"><i class="ti ti-ruler-measure" style="color:var(--amber)"></i></div>
+          <div class="list-content">
+            <div class="list-title">MED003 &nbsp;·&nbsp; <span style="color:var(--text2);font-weight:500">ETP002</span></div>
+            <div class="list-sub">100 m² &nbsp;·&nbsp; Início da etapa</div>
+          </div>
+          <span class="badge badge-gray">Abr/24</span>
+        </div>
+      </div>
+
+      <div class="section-title">Totais por Etapa</div>
+      <div class="card">
+        <div class="detail-row">
+          <span class="detail-label">ETP001 — Alvenaria 1º</span>
+          <span class="detail-value">350 m²</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">ETP002 — Alvenaria 2º</span>
+          <span class="detail-value">100 m²</span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">ETP003 — Reboco Interno</span>
+          <span class="detail-value" style="color:var(--text2)">0 m²</span>
+        </div>
+        <div class="detail-row highlight">
+          <span class="detail-label" style="font-weight:700;color:var(--text)">Total medido</span>
+          <span class="detail-value" style="color:var(--navy)">450 m²</span>
+        </div>
+      </div>
+
+      <div class="section-title">Progresso por Etapa</div>
+      <div class="card" style="padding:14px 16px">
+        <div style="margin-bottom:14px">
+          <div class="progress-labels"><span>ETP001 · Alvenaria 1º</span><span style="font-weight:700">70%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-amber" style="width:70%"></div></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div class="progress-labels"><span>ETP002 · Alvenaria 2º</span><span style="font-weight:700">20%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-red" style="width:20%"></div></div>
+        </div>
+        <div>
+          <div class="progress-labels"><span>ETP003 · Reboco Interno</span><span style="font-weight:700">0%</span></div>
+          <div class="progress-track"><div class="progress-fill fill-navy" style="width:0%"></div></div>
+        </div>
+      </div>
+
+      <div class="bottom-space"></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i><span>Painel</span></button>
+      <button class="tab" onclick="switchTab('etapas')"><i class="ti ti-list-check"></i><span>Etapas</span></button>
+      <button class="tab active" onclick="switchTab('medicoes')"><i class="ti ti-ruler"></i><span>Medições</span></button>
+      <button class="tab" onclick="switchTab('mo')"><i class="ti ti-users"></i><span>MO</span></button>
+      <button class="tab" onclick="switchTab('lancar')"><i class="ti ti-plus-circle"></i><span>Lançar</span></button>
+    </div>
+  </div>
+
+  <!-- ======================== MÃO DE OBRA ======================== -->
+  <div class="screen" id="screen-mo">
+    <div class="header">
+      <div class="header-row">
+        <div class="header-icon"><i class="ti ti-users"></i></div>
+        <div>
+          <h1>Mão de Obra</h1>
+          <p>Apontamentos e custos</p>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="metric-grid">
+        <div class="metric">
+          <div class="metric-label">Custo Real</div>
+          <div class="metric-value sm green">R$1.088</div>
+        </div>
+        <div class="metric">
+          <div class="metric-label">Custo Previsto</div>
+          <div class="metric-value sm red">R$20.386</div>
+        </div>
+      </div>
+
+      <div class="section-title">Apontamentos Registrados</div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">APT001 &nbsp;·&nbsp; Pedreiro</div>
+            <div class="card-sub">ETP001 &nbsp;·&nbsp; Março/2024</div>
+          </div>
+          <span class="badge badge-navy">R$ 800</span>
+        </div>
+        <div class="detail-row"><span class="detail-label"><i class="ti ti-users" style="font-size:11px"></i> Quantidade</span><span class="detail-value">4 pessoas</span></div>
+        <div class="detail-row"><span class="detail-label"><i class="ti ti-clock" style="font-size:11px"></i> Horas/Pessoa</span><span class="detail-value">8h</span></div>
+        <div class="detail-row"><span class="detail-label"><i class="ti ti-sum" style="font-size:11px"></i> Horas Totais</span><span class="detail-value">32h</span></div>
+        <div class="detail-row highlight"><span class="detail-label">Custo/Hora</span><span class="detail-value">R$ 25,00</span></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">APT002 &nbsp;·&nbsp; Servente</div>
+            <div class="card-sub">ETP001 &nbsp;·&nbsp; Março/2024</div>
+          </div>
+          <span class="badge badge-navy">R$ 288</span>
+        </div>
+        <div class="detail-row"><span class="detail-label"><i class="ti ti-users" style="font-size:11px"></i> Quantidade</span><span class="detail-value">2 pessoas</span></div>
+        <div class="detail-row"><span class="detail-label"><i class="ti ti-clock" style="font-size:11px"></i> Horas/Pessoa</span><span class="detail-value">8h</span></div>
+        <div class="detail-row"><span class="detail-label"><i class="ti ti-sum" style="font-size:11px"></i> Horas Totais</span><span class="detail-value">16h</span></div>
+        <div class="detail-row highlight"><span class="detail-label">Custo/Hora</span><span class="detail-value">R$ 18,00</span></div>
+      </div>
+
+      <div class="section-title">Contrato · CTR001</div>
+      <div class="contrato-card">
+        <div class="c-label">Fornecedor</div>
+        <div class="c-value">Equipe Alfa</div>
+        <div class="c-label">Escopo</div>
+        <div class="c-value" style="margin-bottom:12px">Alvenaria e Estrutura</div>
+        <div class="contrato-row">
+          <div class="contrato-stat">
+            <div class="c-label" style="margin-bottom:1px">Valor Total</div>
+            <div style="font-size:14px;font-weight:800;color:white">R$250.000</div>
+          </div>
+          <div class="contrato-stat">
+            <div class="c-label" style="margin-bottom:1px">Retenção 5%</div>
+            <div style="font-size:14px;font-weight:800;color:white">R$12.500</div>
+          </div>
+          <div class="contrato-stat">
+            <div class="c-label" style="margin-bottom:1px">Líquido</div>
+            <div style="font-size:14px;font-weight:800;color:white">R$237.500</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-title">Funções Disponíveis</div>
+      <div class="card">
+        <div class="chips">
+          <span class="chip">Pedreiro</span>
+          <span class="chip">Servente</span>
+          <span class="chip">Carpinteiro</span>
+          <span class="chip">Eletricista</span>
+          <span class="chip">Encanador</span>
+          <span class="chip">Pintor</span>
+          <span class="chip">Armador</span>
+          <span class="chip">Mestre</span>
+          <span class="chip">Engenheiro</span>
+          <span class="chip">Técnico</span>
+          <span class="chip">Ajudante</span>
+        </div>
+      </div>
+
+      <div class="bottom-space"></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i><span>Painel</span></button>
+      <button class="tab" onclick="switchTab('etapas')"><i class="ti ti-list-check"></i><span>Etapas</span></button>
+      <button class="tab" onclick="switchTab('medicoes')"><i class="ti ti-ruler"></i><span>Medições</span></button>
+      <button class="tab active" onclick="switchTab('mo')"><i class="ti ti-users"></i><span>MO</span></button>
+      <button class="tab" onclick="switchTab('lancar')"><i class="ti ti-plus-circle"></i><span>Lançar</span></button>
+    </div>
+  </div>
+
+  <!-- ======================== LANÇAR ======================== -->
+  <div class="screen" id="screen-lancar">
+    <div class="header">
+      <div class="header-row">
+        <div class="header-icon"><i class="ti ti-plus-circle"></i></div>
+        <div>
+          <h1>Entrada Rápida</h1>
+          <p>Registrar medição ou apontamento MO</p>
+        </div>
+      </div>
+    </div>
+    <div class="content">
+
+      <div class="form-card">
+        <h3><i class="ti ti-ruler-measure"></i> Lançar Medição</h3>
+        <div class="form-group">
+          <div class="form-label">Etapa</div>
+          <select class="form-control" id="med-etapa">
+            <option value="ETP001">ETP001 · Alvenaria 1º Pavimento</option>
+            <option value="ETP002">ETP002 · Alvenaria 2º Pavimento</option>
+            <option value="ETP003">ETP003 · Reboco Interno</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Data</div>
+          <input type="date" class="form-control" id="med-data" value="2026-05-10">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Quantidade Executada (m²)</div>
+          <input type="number" class="form-control" id="med-qtd" placeholder="Ex: 50" inputmode="decimal">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Observação</div>
+          <input type="text" class="form-control" id="med-obs" placeholder="Opcional...">
+        </div>
+        <button class="btn-primary" onclick="registrarMedicao()">
+          <i class="ti ti-check"></i> Registrar Medição
+        </button>
+      </div>
+
+      <div class="form-card">
+        <h3><i class="ti ti-users"></i> Apontar Mão de Obra</h3>
+        <div class="form-group">
+          <div class="form-label">Etapa</div>
+          <select class="form-control" id="mo-etapa">
+            <option value="ETP001">ETP001 · Alvenaria 1º Pavimento</option>
+            <option value="ETP002">ETP002 · Alvenaria 2º Pavimento</option>
+            <option value="ETP003">ETP003 · Reboco Interno</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Data</div>
+          <input type="date" class="form-control" id="mo-data" value="2026-05-10">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Função</div>
+          <select class="form-control" id="mo-funcao">
+            <option>Pedreiro</option>
+            <option>Servente</option>
+            <option>Carpinteiro</option>
+            <option>Eletricista</option>
+            <option>Encanador</option>
+            <option>Pintor</option>
+            <option>Armador</option>
+            <option>Mestre</option>
+            <option>Engenheiro</option>
+            <option>Técnico</option>
+            <option>Ajudante</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <div class="form-label">Qtd Pessoas</div>
+            <input type="number" class="form-control" id="mo-qtd" placeholder="Ex: 4" value="1" inputmode="numeric">
+          </div>
+          <div class="form-group">
+            <div class="form-label">Horas/Pessoa</div>
+            <input type="number" class="form-control" id="mo-horas" placeholder="Ex: 8" value="8" inputmode="numeric">
+          </div>
+        </div>
+        <div class="form-group">
+          <div class="form-label">Custo por Hora (R$)</div>
+          <input type="number" class="form-control" id="mo-custo" placeholder="Ex: 25.00" value="25" inputmode="decimal">
+        </div>
+        <div id="mo-preview" style="background:var(--surface2);border-radius:8px;padding:10px 12px;margin-bottom:12px;display:none">
+          <div style="font-size:11px;color:var(--text2);font-weight:600;margin-bottom:2px">CUSTO TOTAL CALCULADO</div>
+          <div id="mo-total" style="font-size:20px;font-weight:800;color:var(--navy)">R$ 200,00</div>
+        </div>
+        <button class="btn-primary" onclick="registrarMO()">
+          <i class="ti ti-check"></i> Registrar Apontamento
+        </button>
+      </div>
+
+      <div class="bottom-space"></div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab" onclick="switchTab('dashboard')"><i class="ti ti-layout-dashboard"></i><span>Painel</span></button>
+      <button class="tab" onclick="switchTab('etapas')"><i class="ti ti-list-check"></i><span>Etapas</span></button>
+      <button class="tab" onclick="switchTab('medicoes')"><i class="ti ti-ruler"></i><span>Medições</span></button>
+      <button class="tab" onclick="switchTab('mo')"><i class="ti ti-users"></i><span>MO</span></button>
+      <button class="tab active" onclick="switchTab('lancar')"><i class="ti ti-plus-circle"></i><span>Lançar</span></button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast"></div>
+
+</div>
+
+<script>
+  // Clock
+  function updateClock() {
+    const now = new Date();
+    const h = now.getHours().toString().padStart(2,'0');
+    const m = now.getMinutes().toString().padStart(2,'0');
+    document.getElementById('clock').textContent = h + ':' + m;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // Navigation
+  function switchTab(tab) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + tab).classList.add('active');
+    document.querySelectorAll('.tab-bar .tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('[onclick*="switchTab(\'' + tab + '\')"]').forEach(t => t.classList.add('active'));
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // MO preview calculator
+  function calcMO() {
+    const qtd = parseFloat(document.getElementById('mo-qtd').value) || 0;
+    const horas = parseFloat(document.getElementById('mo-horas').value) || 0;
+    const custo = parseFloat(document.getElementById('mo-custo').value) || 0;
+    const total = qtd * horas * custo;
+    const preview = document.getElementById('mo-preview');
+    const totalEl = document.getElementById('mo-total');
+    if (total > 0) {
+      preview.style.display = 'block';
+      totalEl.textContent = 'R$ ' + total.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+    } else {
+      preview.style.display = 'none';
+    }
+  }
+  ['mo-qtd','mo-horas','mo-custo'].forEach(id => {
+    document.getElementById(id).addEventListener('input', calcMO);
+  });
+  calcMO();
+
+  // Registrar medição
+  function registrarMedicao() {
+    const qtd = document.getElementById('med-qtd').value;
+    const etapa = document.getElementById('med-etapa').value;
+    if (!qtd || parseFloat(qtd) <= 0) {
+      showToast('⚠️ Informe a quantidade executada');
+      return;
+    }
+    document.getElementById('med-qtd').value = '';
+    document.getElementById('med-obs').value = '';
+    showToast('✅ Medição registrada em ' + etapa + ' · ' + qtd + ' m²');
+  }
+
+  // Registrar MO
+  function registrarMO() {
+    const qtd = document.getElementById('mo-qtd').value;
+    const horas = document.getElementById('mo-horas').value;
+    const custo = document.getElementById('mo-custo').value;
+    const funcao = document.getElementById('mo-funcao').value;
+    if (!qtd || !horas || !custo) {
+      showToast('⚠️ Preencha todos os campos de MO');
+      return;
+    }
+    const total = parseFloat(qtd) * parseFloat(horas) * parseFloat(custo);
+    showToast('✅ Apontamento de ' + funcao + ' · R$' + total.toLocaleString('pt-BR', {maximumFractionDigits:0}));
+    document.getElementById('mo-preview').style.display = 'none';
+    document.getElementById('mo-qtd').value = '1';
+    document.getElementById('mo-horas').value = '8';
+    document.getElementById('mo-custo').value = '25';
+  }
+</script>
+</body>
+</html>
